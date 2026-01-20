@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy Platformer - 5 Уровней</title>
+    <style>
+        /* Все стили остаются такими же */
+        :root {
+            --bg: #0a0e1c;
+            --card: #121a2a;
+            --text: #eef2ff;
+            --muted: #8a9bb8;
+            --line: rgba(124, 92, 255, 0.3);
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+            --neon-blue: #00f3ff;
+            --neon-purple: #9d4edd;
+            --neon-pink: #ff00ff;
+            --r: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', system-ui, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .stars, .stars2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .stars {
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+                radial-gradient(3px 3px at 90px 40px, #ddd, transparent);
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: stars 60s linear infinite;
+        }
+
+        .stars2 {
+            background-image: 
+                radial-gradient(1px 1px at 60px 100px, #9d4edd, transparent),
+                radial-gradient(1px 1px at 120px 80px, #00f3ff, transparent),
+                radial-gradient(2px 2px at 180px 150px, #ff00ff, transparent);
+            background-repeat: repeat;
+            background-size: 300px 300px;
+            animation: stars 100s linear infinite;
+        }
+
+        @keyframes stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(200px); }
+        }
+
+        .wrap {
+            width: min(1100px, 100%);
+            margin: 0 auto;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .neon-text {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 10px rgba(157, 78, 221, 0.5);
+        }
+
+        .neon {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px currentColor;
+            font-weight: bold;
+        }
+
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(15px);
+            background: rgba(10, 14, 28, 0.85);
+            border-bottom: 1px solid var(--line);
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-radius: 15px;
+        }
+
+        .top .wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-main h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .hud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(124, 92, 255, 0.2);
+            background: rgba(18, 26, 42, 0.8);
+            padding: 10px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .pill:hover {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(157, 78, 221, 0.3);
+        }
+
+        .pill .icon {
+            font-size: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            font-weight: bold;
+        }
+
+        .btn-neon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--neon-blue);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .game-container {
+            position: relative;
+            margin: 20px 0;
+            border-radius: var(--r);
+            overflow: hidden;
+            box-shadow: 
+                0 0 60px rgba(157, 78, 221, 0.2),
+                inset 0 0 40px rgba(0, 243, 255, 0.1);
+            border: 2px solid var(--line);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 540px;
+            background: linear-gradient(180deg, #0a1020 0%, #151b30 100%);
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .level-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(18, 26, 42, 0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--neon-purple);
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+            color: var(--text);
+        }
+
+        .hint {
+            text-align: center;
+            min-height: 22px;
+            margin: 15px 0 30px;
+            color: var(--muted);
+            font-size: 15px;
+            padding: 15px;
+            background: rgba(18, 26, 42, 0.5);
+            border-radius: 10px;
+            border-left: 3px solid var(--neon-blue);
+            border-top: 1px solid rgba(124, 92, 255, 0.2);
+            border-right: 1px solid rgba(124, 92, 255, 0.2);
+            border-bottom: 1px solid rgba(124, 92, 255, 0.2);
+        }
+
+        .footer {
+            border-top: 1px solid rgba(124, 92, 255, 0.2);
+            padding: 20px 0;
+            margin-top: 30px;
+            background: rgba(10, 14, 28, 0.8);
+            border-radius: 15px;
+        }
+
+        .footer-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .top .wrap {
+                gap: 10px;
+            }
+            
+            .hud {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .footer-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            canvas {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    
+    <header class="top">
+        <div class="wrap">
+            <div class="header-main">
+                <h1><span class="neon-text">GALAXY</span> PLATFORMER</h1>
+                <p class="muted">A/D или ←/→ — движение • Space/W/↑ — прыжок • R — рестарт</p>
+            </div>
+
+            <div class="hud">
+                <div class="pill"><i class="icon">🌌</i> Уровень: <span id="level" class="neon">1</span>/5</div>
+                <div class="pill"><i class="icon">⭐</i> Звёзды: <span id="score" class="neon">0</span></div>
+                <div class="pill"><i class="icon">🏆</i> Рекорд: <span id="best" class="neon">0</span></div>
+            </div>
+
+            <div class="buttons">
+                <button id="btnStart" class="btn btn-neon">
+                    <i class="icon">🚀</i> Старт
+                </button>
+                <button id="btnPause" class="btn btn-ghost" disabled>
+                    <i class="icon">⏸️</i> Пауза
+                </button>
+                <button id="btnRestart" class="btn btn-ghost" disabled>
+                    <i class="icon">🔄</i> Рестарт
+                </button>
+                <button id="btnNext" class="btn btn-neon" style="display: none;">
+                    <i class="icon">➡️</i> Далее
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="game-container">
+            <canvas id="game" width="960" height="540" aria-label="Игровое поле"></canvas>
+            <div class="game-overlay">
+                <div id="levelInfo" class="level-info">Уровень 1: Галактика Начал • Звёзд: 4</div>
+            </div>
+        </div>
+        <p class="hint" id="hint">Нажми СТАРТ! Пройди 5 уникальных уровней космоса!</p>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-row">
+            <span>Создано с помощью: <strong class="neon">DeepSeek</strong> • 5 уровней • Разная сложность</span>
+            <span class="muted">Каждый уровень имеет уникальную механику и дизайн</span>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('game');
+            const ctx = canvas.getContext('2d');
+            
+            // UI элементы
+            const levelEl = document.getElementById('level');
+            const scoreEl = document.getElementById('score');
+            const bestEl = document.getElementById('best');
+            const hintEl = document.getElementById('hint');
+            const levelInfo = document.getElementById('levelInfo');
+            const btnStart = document.getElementById('btnStart');
+            const btnPause = document.getElementById('btnPause');
+            const btnRestart = document.getElementById('btnRestart');
+            const btnNext = document.getElementById('btnNext');
+            
+            // Физические константы
+            const GRAVITY = 1800;
+            const JUMP_FORCE = 600;
+            const MOVE_SPEED = 320;
+            
+            // Игровые переменные
+            let score = 0;
+            let best = localStorage.getItem('galaxy_best') || 0;
+            let gameState = 'menu'; // menu, running, paused, levelComplete, gameComplete, lose
+            let currentLevel = 0;
+            let lastTime = 0;
+            let gameRunning = false;
+            let levelComplete = false;
+            
+            // Уровни игры
+            const levels = [
+                // Уровень 1: Обучение
+                {
+                    name: "Галактика Начал",
+                    hint: "Добро пожаловать! Двигайся (A/D), прыгай (Space), собери 4 звезды!",
+                    playerStart: { x: 60, y: 400 },
+                    platforms: [
+                        { x: 0, y: 500, width: 960, height: 40, color: "#2d3748" },
+                        { x: 120, y: 420, width: 180, height: 20, color: "#9d4edd" },
+                        { x: 320, y: 370, width: 160, height: 20, color: "#9d4edd" },
+                        { x: 520, y: 320, width: 160, height: 20, color: "#9d4edd" },
+                        { x: 700, y: 270, width: 140, height: 20, color: "#9d4edd" },
+                        { x: 200, y: 350, width: 80, height: 15, color: "#00f3ff" },
+                        { x: 450, y: 300, width: 80, height: 15, color: "#00f3ff" }
+                    ],
+                    stars: [
+                        { x: 200, y: 400, radius: 12, collected: false },
+                        { x: 400, y: 350, radius: 12, collected: false },
+                        { x: 600, y: 300, radius: 12, collected: false },
+                        { x: 770, y: 250, radius: 12, collected: false }
+                    ],
+                    portal: { x: 850, y: 200, width: 40, height: 80 }
+                },
+                
+                // Уровень 2: Прыжки через пропасти
+                {
+                    name: "Поля Астероидов",
+                    hint: "Прыгай через пропасти! Разбегайся для дальних прыжков.",
+                    playerStart: { x: 60, y: 450 },
+                    platforms: [
+                        { x: 0, y: 500, width: 250, height: 40, color: "#2d3748" },
+                        { x: 300, y: 500, width: 200, height: 40, color: "#2d3748" },
+                        { x: 550, y: 500, width: 200, height: 40, color: "#2d3748" },
+                        { x: 800, y: 500, width: 160, height: 40, color: "#2d3748" },
+                        { x: 150, y: 380, width: 100, height: 20, color: "#9d4edd" },
+                        { x: 350, y: 320, width: 100, height: 20, color: "#9d4edd" },
+                        { x: 550, y: 260, width: 100, height: 20, color: "#9d4edd" },
+                        { x: 750, y: 200, width: 100, height: 20, color: "#9d4edd" },
+                        { x: 250, y: 440, width: 80, height: 15, color: "#00f3ff" },
+                        { x: 650, y: 380, width: 80, height: 15, color: "#00f3ff" }
+                    ],
+                    stars: [
+                        { x: 200, y: 350, radius: 12, collected: false },
+                        { x: 400, y: 290, radius: 12, collected: false },
+                        { x: 600, y: 230, radius: 12, collected: false },
+                        { x: 800, y: 170, radius: 12, collected: false },
+                        { x: 300, y: 410, radius: 12, collected: false }
+                    ],
+                    portal: { x: 900, y: 150, width: 40, height: 80 }
+                },
+                
+                // Уровень 3: Лабиринт
+                {
+                    name: "Лабиринт Кристаллов",
+                    hint: "Найди путь через вертикальный лабиринт! Ищи скрытые звезды.",
+                    playerStart: { x: 60, y: 400 },
+                    platforms: [
+                        { x: 0, y: 500, width: 960, height: 40, color: "#2d3748" },
+                        { x: 0, y: 400, width: 200, height: 20, color: "#9d4edd" },
+                        { x: 250, y: 400, width: 200, height: 20, color: "#ff00ff" },
+                        { x: 500, y: 400, width: 200, height: 20, color: "#9d4edd" },
+                        { x: 750, y: 400, width: 200, height: 20, color: "#ff00ff" },
+                        { x: 100, y: 300, width: 200, height: 20, color: "#9d4edd" },
+                        { x: 400, y: 300, width: 200, height: 20, color: "#ff00ff" },
+                        { x: 700, y: 300, width: 200, height: 20, color: "#9d4edd" },
+                        { x: 200, y: 200, width: 200, height: 20, color: "#ff00ff" },
+                        { x: 600, y: 200, width: 200, height: 20, color: "#9d4edd" },
+                        { x: 0, y: 100, width: 300, height: 20, color: "#ff00ff" },
+                        { x: 400, y: 100, width: 300, height: 20, color: "#9d4edd" }
+                    ],
+                    stars: [
+                        { x: 150, y: 370, radius: 12, collected: false },
+                        { x: 350, y: 370, radius: 12, collected: false },
+                        { x: 600, y: 370, radius: 12, collected: false },
+                        { x: 850, y: 370, radius: 12, collected: false },
+                        { x: 200, y: 270, radius: 12, collected: false },
+                        { x: 500, y: 270, radius: 12, collected: false },
+                        { x: 800, y: 270, radius: 12, collected: false },
+                        { x: 300, y: 170, radius: 12, collected: false }
+                    ],
+                    portal: { x: 900, y: 70, width: 40, height: 80 }
+                },
+                
+                // Уровень 4: Движущиеся платформы
+                {
+                    name: "Туманность Опасностей",
+                    hint: "Осторожно! Платформы движутся! Рассчитывай прыжки.",
+                    playerStart: { x: 60, y: 450 },
+                    platforms: [
+                        { x: 0, y: 500, width: 960, height: 40, color: "#2d3748" },
+                        { x: 100, y: 440, width: 130, height: 20, color: "#9d4edd", moving: true, speed: 80, range: 150, originalX: 100 },
+                        { x: 320, y: 390, width: 130, height: 20, color: "#ff00ff" },
+                        { x: 540, y: 340, width: 130, height: 20, color: "#9d4edd", moving: true, speed: 60, range: 100, originalX: 540 },
+                        { x: 760, y: 290, width: 130, height: 20, color: "#ff00ff" },
+                        { x: 200, y: 240, width: 130, height: 20, color: "#9d4edd", moving: true, speed: 100, range: 180, originalX: 200 },
+                        { x: 520, y: 190, width: 140, height: 20, color: "#ff00ff" }
+                    ],
+                    stars: [
+                        { x: 160, y: 410, radius: 12, collected: false },
+                        { x: 380, y: 360, radius: 12, collected: false },
+                        { x: 600, y: 310, radius: 12, collected: false },
+                        { x: 270, y: 210, radius: 12, collected: false },
+                        { x: 580, y: 160, radius: 12, collected: false }
+                    ],
+                    portal: { x: 900, y: 120, width: 40, height: 80 }
+                },
+                
+                // Уровень 5: Босс-финал
+                {
+                    name: "Финальная Галактика",
+                    hint: "Последний вызов! Используй все навыки. Удачи!",
+                    playerStart: { x: 60, y: 450 },
+                    platforms: [
+                        { x: 0, y: 500, width: 960, height: 40, color: "#2d3748" },
+                        { x: 100, y: 400, width: 120, height: 20, color: "#9d4edd", moving: true, speed: 120, range: 200, originalX: 100 },
+                        { x: 350, y: 400, width: 120, height: 20, color: "#ff00ff" },
+                        { x: 600, y: 400, width: 120, height: 20, color: "#9d4edd", moving: true, speed: 100, range: 150, originalX: 600 },
+                        { x: 800, y: 400, width: 120, height: 20, color: "#ff00ff" },
+                        { x: 200, y: 320, width: 120, height: 20, color: "#9d4edd" },
+                        { x: 450, y: 320, width: 120, height: 20, color: "#ff00ff", moving: true, speed: 90, range: 180, originalX: 450 },
+                        { x: 700, y: 320, width: 120, height: 20, color: "#9d4edd" },
+                        { x: 100, y: 240, width: 120, height: 20, color: "#ff00ff" },
+                        { x: 350, y: 240, width: 120, height: 20, color: "#9d4edd" },
+                        { x: 600, y: 240, width: 120, height: 20, color: "#ff00ff", moving: true, speed: 110, range: 160, originalX: 600 },
+                        { x: 800, y: 240, width: 120, height: 20, color: "#9d4edd" },
+                        { x: 250, y: 160, width: 120, height: 20, color: "#ff00ff" },
+                        { x: 500, y: 160, width: 120, height: 20, color: "#9d4edd", moving: true, speed: 130, range: 140, originalX: 500 },
+                        { x: 750, y: 160, width: 120, height: 20, color: "#ff00ff" }
+                    ],
+                    stars: [
+                        { x: 160, y: 380, radius: 12, collected: false },
+                        { x: 410, y: 380, radius: 12, collected: false },
+                        { x: 660, y: 380, radius: 12, collected: false },
+                        { x: 860, y: 380, radius: 12, collected: false },
+                        { x: 260, y: 300, radius: 12, collected: false },
+                        { x: 510, y: 300, radius: 12, collected: false },
+                        { x: 760, y: 300, radius: 12, collected: false },
+                        { x: 160, y: 220, radius: 12, collected: false },
+                        { x: 410, y: 220, radius: 12, collected: false },
+                        { x: 660, y: 220, radius: 12, collected: false },
+                        { x: 860, y: 220, radius: 12, collected: false },
+                        { x: 310, y: 140, radius: 12, collected: false },
+                        { x: 560, y: 140, radius: 12, collected: false },
+                        { x: 810, y: 140, radius: 12, collected: false }
+                    ],
+                    portal: { x: 900, y: 80, width: 40, height: 80 }
+                }
+            ];
+            
+            // Игрок
+            const player = {
+                x: 60,
+                y: 400,
+                width: 36,
+                height: 44,
+                velX: 0,
+                velY: 0,
+                speed: MOVE_SPEED,
+                jumping: false,
+                onGround: false,
+                canJump: true
+            };
+            
+            // Управление
+            const keys = {
+                left: false,
+                right: false,
+                up: false,
+                space: false
+            };
+            
+            // Обработка клавиатуры
+            window.addEventListener('keydown', (e) => {
+                const key = e.key.toLowerCase();
+                if (key === 'a' || key === 'arrowleft') keys.left = true;
+                if (key === 'd' || key === 'arrowright') keys.right = true;
+                if (key === 'w' || key === 'arrowup' || key === ' ') {
+                    keys.up = true;
+                    keys.space = true;
+                    e.preventDefault();
+                }
+                if (key === 'r') restartGame();
+                if (key === 'escape') togglePause();
+                
+                // Клавиша N работает всегда когда уровень пройден
+                if (key === 'n' && gameState === 'levelComplete') {
+                    nextLevel();
+                }
+            });
+            
+            window.addEventListener('keyup', (e) => {
+                const key = e.key.toLowerCase();
+                if (key === 'a' || key === 'arrowleft') keys.left = false;
+                if (key === 'd' || key === 'arrowright') keys.right = false;
+                if (key === 'w' || key === 'arrowup' || key === ' ') {
+                    keys.up = false;
+                    keys.space = false;
+                }
+            });
+            
+            // Обработка кнопок
+            btnStart.addEventListener('click', startGame);
+            btnPause.addEventListener('click', togglePause);
+            btnRestart.addEventListener('click', restartGame);
+            btnNext.addEventListener('click', nextLevel);
+            
+            // Инициализация
+            bestEl.textContent = best;
+            loadLevel(currentLevel);
+            
+            function loadLevel(levelIndex) {
+                currentLevel = levelIndex;
+                const level = levels[levelIndex];
+                
+                // Сброс игрока
+                player.x = level.playerStart.x;
+                player.y = level.playerStart.y;
+                player.velX = 0;
+                player.velY = 0;
+                player.jumping = false;
+                player.onGround = false;
+                player.canJump = true;
+                
+                // Сброс звёзд
+                level.stars.forEach(star => star.collected = false);
+                
+                // Сброс платформ
+                level.platforms.forEach(platform => {
+                    if (platform.moving) {
+                        platform.time = 0;
+                        platform.x = platform.originalX;
+                    }
+                });
+                
+                // Обновление UI
+                levelEl.textContent = `${levelIndex + 1}`;
+                levelInfo.textContent = `Уровень ${levelIndex + 1}: ${level.name} • Звёзд: ${level.stars.length}`;
+                hintEl.textContent = level.hint;
+                
+                // Скрыть кнопку "Далее"
+                btnNext.style.display = 'none';
+                levelComplete = false;
+                
+                updateUI();
+                
+                // Отрисовка начального состояния
+                render();
+            }
+            
+            function startGame() {
+                if (gameState === 'running') return;
+                gameState = 'running';
+                gameRunning = true;
+                hintEl.textContent = levels[currentLevel].hint;
+                btnPause.disabled = false;
+                btnRestart.disabled = false;
+                btnNext.style.display = 'none';
+                lastTime = performance.now();
+                gameLoop(lastTime);
+            }
+            
+            function togglePause() {
+                if (gameState === 'running') {
+                    gameState = 'paused';
+                    hintEl.textContent = 'Игра на паузе (ESC для продолжения)';
+                } else if (gameState === 'paused') {
+                    gameState = 'running';
+                    lastTime = performance.now();
+                    gameLoop(lastTime);
+                }
+            }
+            
+            function restartGame() {
+                if (currentLevel > 0) {
+                    score = 0; // Сброс очков только при рестарте всей игры
+                }
+                loadLevel(0); // Всегда начинаем с уровня 1
+                gameState = 'running';
+                gameRunning = true;
+                hintEl.textContent = 'Рестарт! Начни с первого уровня!';
+                updateUI();
+                lastTime = performance.now();
+                gameLoop(lastTime);
+            }
+            
+            function nextLevel() {
+                if (currentLevel < levels.length - 1) {
+                    currentLevel++;
+                    loadLevel(currentLevel);
+                    gameState = 'running';
+                    gameRunning = true;
+                    hintEl.textContent = levels[currentLevel].hint;
+                    lastTime = performance.now();
+                    gameLoop(lastTime);
+                } else {
+                    // Игра завершена
+                    gameState = 'gameComplete';
+                    gameRunning = false;
+                    hintEl.textContent = '🎉 ПОБЕДА! Все 5 галактик покорены! 🏆 Нажми R для новой игры.';
+                    render(); // Перерисовать экран победы
+                }
+            }
+            
+            function gameLoop(currentTime) {
+                if (!gameRunning) return;
+                
+                const deltaTime = (currentTime - lastTime) / 1000;
+                lastTime = currentTime;
+                
+                if (gameState === 'running') {
+                    update(deltaTime);
+                }
+                
+                render();
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            function update(deltaTime) {
+                const level = levels[currentLevel];
+                
+                // Обновление движущихся платформ
+                level.platforms.forEach(platform => {
+                    if (platform.moving) {
+                        if (!platform.time) platform.time = 0;
+                        platform.time += deltaTime;
+                        platform.x = platform.originalX + Math.sin(platform.time * platform.speed * 0.001) * platform.range;
+                    }
+                });
+                
+                // Движение игрока
+                player.velX = 0;
+                if (keys.left) player.velX = -player.speed;
+                if (keys.right) player.velX = player.speed;
+                
+                // Прыжок
+                if ((keys.up || keys.space) && player.onGround && player.canJump) {
+                    player.velY = -JUMP_FORCE;
+                    player.jumping = true;
+                    player.onGround = false;
+                    player.canJump = false;
+                    
+                    setTimeout(() => {
+                        player.canJump = true;
+                    }, 200);
+                }
+                
+                // Гравитация
+                player.velY += GRAVITY * deltaTime;
+                if (player.velY > 900) player.velY = 900;
+                
+                // Применение скорости
+                player.x += player.velX * deltaTime;
+                player.y += player.velY * deltaTime;
+                
+                // Проверка коллизий
+                player.onGround = false;
+                
+                for (const platform of level.platforms) {
+                    if (player.x < platform.x + platform.width &&
+                        player.x + player.width > platform.x &&
+                        player.y < platform.y + platform.height &&
+                        player.y + player.height > platform.y) {
+                        
+                        const bottom = player.y + player.height;
+                        const top = player.y;
+                        const platformTop = platform.y;
+                        const platformBottom = platform.y + platform.height;
+                        
+                        // Падение на платформу
+                        if (player.velY > 0 && bottom - player.velY * deltaTime <= platformTop) {
+                            player.y = platformTop - player.height;
+                            player.velY = 0;
+                            player.onGround = true;
+                            player.jumping = false;
+                        }
+                        // Удар головой
+                        else if (player.velY < 0 && top - player.velY * deltaTime >= platformBottom) {
+                            player.y = platformBottom;
+                            player.velY = 0;
+                        }
+                        // Удар сбоку
+                        else {
+                            if (player.velX > 0) {
+                                player.x = platform.x - player.width;
+                            } else if (player.velX < 0) {
+                                player.x = platform.x + platform.width;
+                            }
+                            player.velX = 0;
+                        }
+                    }
+                }
+                
+                // Границы экрана
+                if (player.x < 0) {
+                    player.x = 0;
+                    player.velX = 0;
+                }
+                if (player.x > canvas.width - player.width) {
+                    player.x = canvas.width - player.width;
+                    player.velX = 0;
+                }
+                
+                // Падение
+                if (player.y > canvas.height + 200) {
+                    gameState = 'lose';
+                    hintEl.textContent = `Провал! Уровень ${currentLevel + 1} не пройден. Нажми Рестарт.`;
+                    gameRunning = false;
+                    return;
+                }
+                
+                // Сбор звёзд
+                let collectedNewStar = false;
+                level.stars.forEach(star => {
+                    if (!star.collected) {
+                        const dx = star.x - (player.x + player.width / 2);
+                        const dy = star.y - (player.y + player.height / 2);
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < star.radius + Math.min(player.width, player.height) / 2) {
+                            star.collected = true;
+                            score += 10;
+                            collectedNewStar = true;
+                        }
+                    }
+                });
+                
+                if (collectedNewStar) {
+                    updateUI();
+                }
+                
+                // Проверка победы на уровне
+                const allCollected = level.stars.every(s => s.collected);
+                if (allCollected &&
+                    player.x < level.portal.x + level.portal.width &&
+                    player.x + player.width > level.portal.x &&
+                    player.y < level.portal.y + level.portal.height &&
+                    player.y + player.height > level.portal.y) {
+                    
+                    levelComplete = true;
+                    gameState = 'levelComplete';
+                    gameRunning = false;
+                    
+                    if (currentLevel < levels.length - 1) {
+                        hintEl.textContent = `Уровень ${currentLevel + 1} пройден! Нажми "Далее" или N.`;
+                        btnNext.style.display = 'flex';
+                    } else {
+                        gameState = 'gameComplete';
+                        hintEl.textContent = '🎉 ПОБЕДА! Все 5 галактик покорены! 🏆 Нажми R для новой игры.';
+                    }
+                }
+            }
+            
+            function render() {
+                const level = levels[currentLevel];
+                
+                // Очистка
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Космический фон
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, "rgba(10, 16, 40, 0.9)");
+                gradient.addColorStop(1, "rgba(5, 10, 25, 0.95)");
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Звёздный фон
+                ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+                for (let i = 0; i < 50; i++) {
+                    const x = (i * 73) % canvas.width;
+                    const y = (i * 47) % canvas.height;
+                    const size = (i % 3) + 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Портал
+                const portalGradient = ctx.createLinearGradient(
+                    level.portal.x, level.portal.y,
+                    level.portal.x, level.portal.y + level.portal.height
+                );
+                portalGradient.addColorStop(0, "rgba(0, 243, 255, 0.6)");
+                portalGradient.addColorStop(1, "rgba(157, 78, 221, 0.4)");
+                ctx.fillStyle = portalGradient;
+                ctx.fillRect(level.portal.x, level.portal.y, level.portal.width, level.portal.height);
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(level.portal.x, level.portal.y, level.portal.width, level.portal.height);
+                
+                // Анимация портала
+                const time = Date.now() * 0.001;
+                ctx.save();
+                ctx.globalAlpha = 0.3 + Math.sin(time * 3) * 0.2;
+                ctx.fillStyle = "#00f3ff";
+                ctx.font = "bold 14px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("ПОРТАЛ", level.portal.x + level.portal.width / 2, level.portal.y + level.portal.height / 2);
+                ctx.restore();
+                
+                // Платформы
+                level.platforms.forEach(platform => {
+                    // Основная платформа
+                    ctx.fillStyle = platform.color;
+                    ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                    
+                    // Обводка
+                    ctx.strokeStyle = platform.color === "#2d3748" ? 
+                        "#4a5568" : "rgba(255, 255, 255, 0.6)";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+                    
+                    // Эффект для движущихся платформ
+                    if (platform.moving) {
+                        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+                        for (let i = 5; i < platform.width; i += 20) {
+                            ctx.fillRect(platform.x + i, platform.y + 5, 10, 2);
+                        }
+                    }
+                });
+                
+                // Звёзды
+                level.stars.forEach(star => {
+                    if (!star.collected) {
+                        const starTime = Date.now() * 0.001 + star.x * 0.01;
+                        const floatY = Math.sin(starTime * 2) * 5;
+                        const scale = 1 + Math.sin(starTime * 3) * 0.2;
+                        
+                        ctx.save();
+                        ctx.translate(star.x, star.y + floatY);
+                        ctx.scale(scale, scale);
+                        
+                        const starGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, star.radius);
+                        starGradient.addColorStop(0, "#ffffff");
+                        starGradient.addColorStop(0.6, "#ffff00");
+                        starGradient.addColorStop(1, "#ff9900");
+                        
+                        ctx.fillStyle = starGradient;
+                        ctx.shadowColor = "#ffff00";
+                        ctx.shadowBlur = 15;
+                        
+                        ctx.beginPath();
+                        for (let i = 0; i < 5; i++) {
+                            const angle = (i * Math.PI * 2) / 5 - Math.PI / 2;
+                            const x = Math.cos(angle) * star.radius;
+                            const y = Math.sin(angle) * star.radius;
+                            
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        ctx.restore();
+                    }
+                });
+                
+                // Игрок
+                const playerGradient = ctx.createLinearGradient(
+                    player.x, player.y,
+                    player.x, player.y + player.height
+                );
+                playerGradient.addColorStop(0, "#9d4edd");
+                playerGradient.addColorStop(1, "#00f3ff");
+                
+                ctx.fillStyle = playerGradient;
+                ctx.shadowColor = "#00f3ff";
+                ctx.shadowBlur = 10;
+                ctx.fillRect(player.x, player.y, player.width, player.height);
+                
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(player.x, player.y, player.width, player.height);
+                
+                // Глаз
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                const eyeX = player.velX >= 0 ? 
+                    player.x + player.width - 12 : 
+                    player.x + 8;
+                ctx.arc(eyeX, player.y + 14, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = "#000000";
+                ctx.beginPath();
+                const pupilOffset = player.velX === 0 ? 0 : (player.velX > 0 ? 2 : -2);
+                ctx.arc(eyeX + pupilOffset, player.y + 14, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Статистика
+                const starsLeft = level.stars.filter(s => !s.collected).length;
+                const starsCollected = level.stars.length - starsLeft;
+                ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.font = "bold 16px Arial";
+                ctx.fillText(`${level.name}`, 20, 30);
+                ctx.fillText(`Звёзд: ${starsCollected}/${level.stars.length}`, 20, 55);
+                ctx.fillText(`Уровень: ${currentLevel + 1}/5`, 20, 80);
+                ctx.fillText(`Всего очков: ${score}`, 20, 105);
+                
+                // Состояния игры
+                if (gameState === 'paused') {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = "#00f3ff";
+                    ctx.font = "bold 48px Arial";
+                    ctx.textAlign = "center";
+                    ctx.fillText("ПАУЗА", canvas.width / 2, canvas.height / 2);
+                    
+                    ctx.font = "20px Arial";
+                    ctx.fillStyle = "#8a9bb8";
+                    ctx.fillText("ESC - продолжить", canvas.width / 2, canvas.height / 2 + 50);
+                    ctx.fillText("R - рестарт уровня", canvas.width / 2, canvas.height / 2 + 80);
+                }
+                
+                if (gameState === 'levelComplete') {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = "#00ff00";
+                    ctx.font = "bold 48px Arial";
+                    ctx.textAlign = "center";
+                    ctx.fillText("УРОВЕНЬ ПРОЙДЕН!", canvas.width / 2, canvas.height / 2 - 50);
+                    
+                    ctx.font = "24px Arial";
+                    ctx.fillStyle = "#ffff00";
+                    ctx.fillText(`Собрано звёзд: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+                    
+                    ctx.font = "20px Arial";
+                    ctx.fillStyle = "#00f3ff";
+                    ctx.fillText("Нажми N или кнопку 'Далее'", canvas.width / 2, canvas.height / 2 + 70);
+                    
+                    if (currentLevel < levels.length - 1) {
+                        ctx.fillText(`Следующий: Уровень ${currentLevel + 2}`, canvas.width / 2, canvas.height / 2 + 100);
+                    }
+                }
+                
+                if (gameState === 'gameComplete') {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = "#ffff00";
+                    ctx.font = "bold 48px Arial";
+                    ctx.textAlign = "center";
+                    ctx.fillText("🎉 ПОБЕДА! 🏆", canvas.width / 2, canvas.height / 2 - 80);
+                    
+                    ctx.font = "36px Arial";
+                    ctx.fillStyle = "#00f3ff";
+                    ctx.fillText("Все 5 галактик покорены!", canvas.width / 2, canvas.height / 2 - 20);
+                    
+                    ctx.font = "28px Arial";
+                    ctx.fillStyle = "#ff00ff";
+                    ctx.fillText(`Финальный счёт: ${score} звёзд`, canvas.width / 2, canvas.height / 2 + 40);
+                    
+                    ctx.font = "20px Arial";
+                    ctx.fillStyle = "#8a9bb8";
+                    ctx.fillText("Нажми R для новой игры", canvas.width / 2, canvas.height / 2 + 100);
+                }
+                
+                if (gameState === 'lose') {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = "#ff4444";
+                    ctx.font = "bold 48px Arial";
+                    ctx.textAlign = "center";
+                    ctx.fillText("ПОРАЖЕНИЕ", canvas.width / 2, canvas.height / 2 - 50);
+                    
+                    ctx.font = "24px Arial";
+                    ctx.fillStyle = "#ffff00";
+                    ctx.fillText(`Собрано звёзд: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+                    
+                    ctx.font = "18px Arial";
+                    ctx.fillStyle = "#8a9bb8";
+                    ctx.fillText("Нажми R чтобы попробовать снова", canvas.width / 2, canvas.height / 2 + 70);
+                }
+            }
+            
+            function updateUI() {
+                scoreEl.textContent = score;
+                if (score > best) {
+                    best = score;
+                    localStorage.setItem('galaxy_best', best);
+                    bestEl.textContent = best;
+                }
+            }
+            
+            // Первоначальная отрисовка
+            render();
+            hintEl.textContent = "Добро пожаловать в Galaxy Platformer! 5 уровней, 5 испытаний!";
+        });
+    </script>
+</body>
+</html>

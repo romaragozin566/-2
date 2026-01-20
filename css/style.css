@@ -1,0 +1,295 @@
+:root {
+    --bg: #0a0e1c;
+    --card: #121a2a;
+    --text: #eef2ff;
+    --muted: #8a9bb8;
+    --line: rgba(124, 92, 255, 0.3);
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    --neon-blue: #00f3ff;
+    --neon-purple: #9d4edd;
+    --neon-pink: #ff00ff;
+    --r: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Arial', system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 20px;
+}
+
+.stars, .stars2 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.stars {
+    background-image: 
+        radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+        radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+        radial-gradient(3px 3px at 90px 40px, #ddd, transparent);
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: stars 60s linear infinite;
+}
+
+.stars2 {
+    background-image: 
+        radial-gradient(1px 1px at 60px 100px, #9d4edd, transparent),
+        radial-gradient(1px 1px at 120px 80px, #00f3ff, transparent),
+        radial-gradient(2px 2px at 180px 150px, #ff00ff, transparent);
+    background-repeat: repeat;
+    background-size: 300px 300px;
+    animation: stars 100s linear infinite;
+}
+
+@keyframes stars {
+    from { transform: translateY(0); }
+    to { transform: translateY(200px); }
+}
+
+.wrap {
+    width: min(1100px, 100%);
+    margin: 0 auto;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.neon-text {
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 10px rgba(157, 78, 221, 0.5);
+}
+
+.neon {
+    color: var(--neon-blue);
+    text-shadow: 0 0 5px currentColor;
+    font-weight: bold;
+}
+
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+    background: rgba(10, 14, 28, 0.85);
+    border-bottom: 1px solid var(--line);
+    padding: 15px 0;
+    margin-bottom: 20px;
+    border-radius: 15px;
+}
+
+.top .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.header-main h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(124, 92, 255, 0.2);
+    background: rgba(18, 26, 42, 0.8);
+    padding: 10px 16px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.pill:hover {
+    border-color: var(--neon-purple);
+    box-shadow: 0 0 15px rgba(157, 78, 221, 0.3);
+}
+
+.pill .icon {
+    font-size: 16px;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.btn-neon {
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+    color: white;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+    font-weight: bold;
+}
+
+.btn-neon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+}
+
+.btn-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--neon-blue);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.game-container {
+    position: relative;
+    margin: 20px 0;
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: 
+        0 0 60px rgba(157, 78, 221, 0.2),
+        inset 0 0 40px rgba(0, 243, 255, 0.1);
+    border: 2px solid var(--line);
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 540px;
+    background: linear-gradient(180deg, #0a1020 0%, #151b30 100%);
+}
+
+.game-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.level-info {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(18, 26, 42, 0.9);
+    padding: 10px 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--neon-purple);
+    font-size: 14px;
+    backdrop-filter: blur(5px);
+    color: var(--text);
+}
+
+.hint {
+    text-align: center;
+    min-height: 22px;
+    margin: 15px 0 30px;
+    color: var(--muted);
+    font-size: 15px;
+    padding: 15px;
+    background: rgba(18, 26, 42, 0.5);
+    border-radius: 10px;
+    border-left: 3px solid var(--neon-blue);
+    border-top: 1px solid rgba(124, 92, 255, 0.2);
+    border-right: 1px solid rgba(124, 92, 255, 0.2);
+    border-bottom: 1px solid rgba(124, 92, 255, 0.2);
+}
+
+.footer {
+    border-top: 1px solid rgba(124, 92, 255, 0.2);
+    padding: 20px 0;
+    margin-top: 30px;
+    background: rgba(10, 14, 28, 0.8);
+    border-radius: 15px;
+}
+
+.footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 0 20px;
+}
+
+@media (max-width: 768px) {
+    .top .wrap {
+        gap: 10px;
+    }
+    
+    .hud {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .footer-row {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    canvas {
+        height: 400px;
+    }
+}
